@@ -1,18 +1,22 @@
 # Security groups
 
-Security groups are tenant-scoped firewall policies rendered as Kubernetes **NetworkPolicy** objects (plus VirtFoundry metadata).
+Security groups are tenant-scoped sets of firewall rules, stored as `SecurityGroup` CRs and rendered as Kubernetes **NetworkPolicy** objects.
+
+!!! warning "Not enforced on VMs yet"
+    A security group does not filter VM traffic today. VMs attach to Multus bridge networks, and a NetworkPolicy only filters the pod network. Use a firewall inside the guest to limit ports. Isolation between tenants does not depend on security groups: each tenant has its own bridge.
+
+    Versions after 0.13 answer 400 to a VM deploy that sends `security_group_ids`. Earlier versions accept the field and ignore it. Progress: [core#293](https://github.com/virtfoundry/core/issues/293).
 
 ## Defaults
 
-On tenant bootstrap, VirtFoundry creates default security groups so new environments are not wide open by accident. Admins can add groups and rules for application traffic.
+On tenant bootstrap, VirtFoundry creates a `default` security group (TCP 80 ingress). Admins can add groups and rules.
 
 ## UI
 
 **Network → Security groups** (`/security-groups`)
 
 1. Create a group (name, description, optional VPC link)
-2. Edit **rules** (direction, protocol, ports, CIDR / peer)
-3. Attach usage through VM / network workflows as supported by the UI
+2. Edit **rules** (direction, protocol, ports, CIDR)
 
 ## API
 
@@ -28,16 +32,14 @@ Permission: `security_groups:read` / `security_groups:write`.
 ## Mental model
 
 ```text
-Security group (tenant DB)
+SecurityGroup CR (tenant namespace)
         │
         ▼
 NetworkPolicy in tenant namespace
         │
         ▼
-Pod / VM traffic selection (KubeVirt + Multus)
+Pod network only (not the VM's Multus NIC)
 ```
-
-Exact selectors depend on how VMs are labeled and which networks they join. Prefer least privilege: open only the ports you need from known CIDRs.
 
 ## Related platform NetworkPolicies
 

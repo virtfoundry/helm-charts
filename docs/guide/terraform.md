@@ -41,28 +41,16 @@ Terraform 1.11 or newer gives write-only attributes for secrets. Older versions 
 ## Deploy a VM
 
 ```hcl
-resource "virtfoundry_security_group" "ssh" {
-  name   = "allow-ssh"
-  vpc_id = var.vpc_id
-
-  rule {
-    direction = "ingress"
-    protocol  = "tcp"
-    port_from = 22
-    port_to   = 22
-    cidr      = "10.0.0.0/8" # never default to 0.0.0.0/0 in shared environments
-  }
-}
-
 resource "virtfoundry_vm" "web" {
   name                = "web-01"
   template_id         = var.template_id
   service_offering_id = "small"
-  public_ip           = true
-  security_group_ids  = [virtfoundry_security_group.ssh.id]
+  ssh_key_id          = var.ssh_key_id
   desired_state       = "running"
 }
 ```
+
+Do not set `security_group_ids`: security groups are [not enforced on VMs yet](features/security-groups.md), and versions after 0.13 refuse them with HTTP 400.
 
 ## VKS clusters
 
