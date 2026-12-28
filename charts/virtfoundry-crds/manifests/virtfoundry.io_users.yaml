@@ -68,6 +68,13 @@ spec:
               state:
                 description: State desired account state (e.g. enabled, disabled).
                 type: string
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the User and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
               tenantRef:
                 description: TenantRef scopes the user to a tenant; nil for platform
                   users.

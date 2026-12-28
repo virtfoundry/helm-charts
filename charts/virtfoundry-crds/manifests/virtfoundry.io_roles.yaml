@@ -53,6 +53,13 @@ spec:
                 items:
                   type: string
                 type: array
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the Role and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
             type: object
           status:
             description: RoleStatus is the observed state of a Role.

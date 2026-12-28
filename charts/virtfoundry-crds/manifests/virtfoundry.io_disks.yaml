@@ -58,6 +58,13 @@ spec:
               storageClass:
                 description: StorageClass for the backing PVC.
                 type: string
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the Disk and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
             required:
             - name
             - sizeGi
