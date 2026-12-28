@@ -96,6 +96,13 @@ spec:
                 description: KubernetesVersion for the TenantControlPlane (e.g. v1.36.5).
                 pattern: ^v?1\.(3[1-9]|[4-9][0-9])\.[0-9]+$
                 type: string
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the VKSCluster and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
               workers:
                 description: Workers are VirtFoundry Instances that join the tenant
                   cluster.

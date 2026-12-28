@@ -52,6 +52,13 @@ spec:
               name:
                 description: Name display label shown in UI/REST.
                 type: string
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the DiskSnapshot and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
             required:
             - diskRef
             - name

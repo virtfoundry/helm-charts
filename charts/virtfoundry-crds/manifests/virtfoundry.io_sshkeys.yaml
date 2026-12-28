@@ -44,6 +44,13 @@ spec:
               publicKey:
                 description: PublicKey SSH public key material.
                 type: string
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the SSHKey and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
             required:
             - publicKey
             type: object

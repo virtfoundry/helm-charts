@@ -69,6 +69,13 @@ spec:
                 required:
                 - name
                 type: object
+              tags:
+                description: |-
+                  Tags are free-form user labels persisted on the APIKey and returned
+                  unchanged by the REST API and UI.
+                items:
+                  type: string
+                type: array
               userRef:
                 description: UserRef names the owning User CR.
                 properties:
