@@ -31,7 +31,13 @@ helm install virtfoundry virtfoundry/virtfoundry \
   --set secrets.jwtSecret="$(openssl rand -hex 32)"
 ```
 
-From a git clone: `helm install virtfoundry ./charts/virtfoundry ...`
+From a git clone, download the subchart first:
+
+```bash
+helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server
+helm dependency build ./charts/virtfoundry
+helm install virtfoundry ./charts/virtfoundry ...
+```
 
 ## Secrets
 
@@ -90,7 +96,7 @@ cannot enumerate Secrets, mutate Nodes, or schedule pods of its own:
 | Resource | Verbs | Why |
 |----------|-------|-----|
 | `nodes` | `get`, `list` | Hypervisor capacity view. No `delete`/`patch` — nothing in the API mutates Nodes |
-| `metrics.k8s.io/nodes` | `get`, `list` | Dashboard usage bars; served by metrics-server (cluster prerequisite), inert without it |
+| `metrics.k8s.io/nodes` | `get`, `list` | Dashboard usage bars; served by metrics-server (opt-in subchart or your own install), inert without it |
 | `apiextensions.k8s.io/customresourcedefinitions` | `get`, `list` | Dashboard addons strip; read metadata-only (`PartialObjectMetadataList`), never the schemas |
 | `pods`, `pods/log` | `get`, `list` | Console and log endpoints; virt-launcher pods are created by KubeVirt |
 | `namespaces` | `get`, `list`, `create`, `delete` | Tenant and VPC namespaces, created at runtime |

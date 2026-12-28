@@ -15,10 +15,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning: [Se
 
 - `virtfoundry`: `api.multiReplica.enabled` (default `false`). With it and `api.replicas > 1`, the chart adds a PodDisruptionBudget (`minAvailable: 1`) and spreads API pods across nodes.
 - `virtfoundry-operator`: `nodeLocalDNS` value (default `false`) passes `--node-local-dns` to the operator, so tenant namespaces can resolve names on clusters with NodeLocal DNSCache ([operator#88](https://github.com/virtfoundry/operator/pull/88)).
+- **Metrics-server as an opt-in subchart** in `charts/virtfoundry/Chart.yaml`, pinned to `~3.12.0` and gated by `metrics-server.enabled` (`core.metrics-server.enabled` in `virtfoundry-platform`; default `false`). With `metrics-server.enabled=true` the dashboard **Cluster overview** reads real CPU and memory usage from `metrics.k8s.io`; without it the section reports usage as unavailable. Off by default because `v1beta1.metrics.k8s.io` is a fixed cluster-wide APIService and clusters that already run metrics-server (AKS / EKS / GKE, k3s, homelab installs) would get a second owner of it. The homelab / kind overlay (`values-kind.yaml`) enables the subchart and adds `--kubelet-insecure-tls` so it can scrape kind kubelets whose serving cert does not chain back to the cluster CA. Closes the cross-repo half of the dashboard Tier 2 rollout ([core#261](https://github.com/virtfoundry/core/pull/261)).
 
 ### Upgrade notes
 
 - `api.replicas > 1` now fails to render unless `api.multiReplica.enabled=true`. The audit log, `async: true` jobs, login throttle counters, console ticket single use and tenant/role caches are still per pod.
+- From a git clone, run `make deps` before `helm install` or `helm template`: the chart now declares a subchart.
 
 ## [0.13.0] - 2026-11-13
 
