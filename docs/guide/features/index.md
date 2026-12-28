@@ -76,7 +76,7 @@ VirtFoundry is a **multi-tenant IaaS control plane** on Kubernetes: tenants get 
 
     ---
 
-    Security groups become NetworkPolicy.
+    Security groups become NetworkPolicy. Not enforced on VMs yet.
 
     [:octicons-arrow-right-24: Read](security-groups.md)
 

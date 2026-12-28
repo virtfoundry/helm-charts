@@ -99,7 +99,7 @@ VirtFoundry models **multi-tenant networking**: tenants, VPCs, security groups, 
 |---------|---------------------------|
 | Tenant VPC / private networks | Creates `NetworkAttachmentDefinition` (NAD) per network on an isolated bridge |
 | Public / routable VM IPs | Secondary NIC on a bridge or macvlan NAD + cloud-init addressing |
-| Security groups | Kubernetes `NetworkPolicy` on the pod network; extra NICs use Multus interfaces |
+| Security groups | Kubernetes `NetworkPolicy` on the pod network; [not enforced on VM networks yet](features/security-groups.md) |
 
 The hypervisor driver attaches Multus networks to VM launcher pods (`v1.multus-cni.io/default-network` and additional NADs). **VPCs, custom networks, and public IP pools do not work without Multus.**
 
