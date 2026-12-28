@@ -1,4 +1,4 @@
-.PHONY: help lint template security-gates verify-operator-chart-rbac verify-api-rbac-contract verify-crds-chart sync-crds-chart verify-platform-parity e2e-charts setup-kubevirt setup-multus setup-cdi render-local-config docs-build docs-serve
+.PHONY: help deps lint template security-gates verify-operator-chart-rbac verify-api-rbac-contract verify-crds-chart sync-crds-chart verify-platform-parity e2e-charts setup-kubevirt setup-multus setup-cdi render-local-config docs-build docs-serve
 
 CHART := ./charts/virtfoundry
 OPERATOR_CHART := ./charts/virtfoundry-operator
@@ -14,7 +14,11 @@ help: ## Show available targets
 
 lint: template security-gates verify-operator-chart-rbac ## Validate chart renders + security gates
 
-template: ## Render Helm templates locally
+deps: ## Download the subcharts the core chart declares (needs network)
+	helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server --force-update
+	helm dependency build $(CHART)
+
+template: deps ## Render Helm templates locally
 	helm lint $(CHART) $(RENDER_SECRETS)
 	helm lint $(OPERATOR_CHART)
 	./scripts/ci/assert-secrets-fail-closed.sh
@@ -26,13 +30,13 @@ template: ## Render Helm templates locally
 	@! helm template virtfoundry $(CHART) --set ingress.enabled=true $(RENDER_SECRETS) >/dev/null 2>&1 \
 		|| (echo "expected fail: ingress.enabled without tls"; exit 1)
 
-security-gates: ## PR gates for secrets fail-closed (#37) and scoped platform RBAC (#38)
+security-gates: deps ## PR gates for secrets fail-closed (#37) and scoped platform RBAC (#38)
 	bash ./scripts/ci/security-gates.sh
 
 verify-operator-chart-rbac: ## PR gate: operator chart RBAC matches what the controllers need (runs the operator's check; needs Go, and network unless OPERATOR_DIR is set)
 	bash ./scripts/ci/verify-operator-chart-rbac.sh
 
-verify-api-rbac-contract: ## PR gate: API RBAC satisfies core's docs/rbac-contract.yaml (needs network)
+verify-api-rbac-contract: deps ## PR gate: API RBAC satisfies core's docs/rbac-contract.yaml (needs network)
 	bash ./scripts/ci/verify-api-rbac-contract.sh
 
 verify-crds-chart: ## PR gate: CRD chart matches operator/vks and keeps CRDs on uninstall (needs network)
@@ -41,7 +45,7 @@ verify-crds-chart: ## PR gate: CRD chart matches operator/vks and keeps CRDs on 
 sync-crds-chart: ## Refresh charts/virtfoundry-crds/manifests from operator and vks
 	bash ./scripts/crds/sync-crds-chart.sh
 
-verify-platform-parity: ## PR gate: umbrella chart renders the same resources as the standalone charts (needs network)
+verify-platform-parity: deps ## PR gate: umbrella chart renders the same resources as the standalone charts (needs network)
 	bash ./scripts/ci/verify-platform-parity.sh
 
 e2e-charts: ## Chart e2e on a throwaway local cluster: make e2e-charts SCENARIO=fresh|umbrella|migrate (deletes CRDs; refuses non-local clusters)

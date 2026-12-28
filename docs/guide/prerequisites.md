@@ -17,7 +17,7 @@ Install these **before** `virtfoundry-operator` and `virtfoundry`. VirtFoundry d
 
 ## Bundled by the chart
 
-The `virtfoundry` chart can install the following as an **opt-in subchart** (`metrics-server.enabled: true`, default `false`). Leave it off where the cluster already provides metrics-server (AKS / EKS / GKE, k3s, an existing homelab install): the `v1beta1.metrics.k8s.io` APIService is cluster-wide, so a second owner breaks the install and makes GitOps controllers fight over it.
+The `virtfoundry` chart can install the following as an **opt-in subchart** (`metrics-server.enabled: true`, or `core.metrics-server.enabled: true` with the `virtfoundry-platform` chart; default `false`). Leave it off where the cluster already provides metrics-server (AKS / EKS / GKE, k3s, an existing homelab install): the `v1beta1.metrics.k8s.io` APIService is cluster-wide, so a second owner breaks the install and makes GitOps controllers fight over it.
 
 | Component | Why | Notes |
 |-----------|-----|-------|

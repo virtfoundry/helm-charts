@@ -31,7 +31,13 @@ helm install virtfoundry virtfoundry/virtfoundry \
   --set secrets.jwtSecret="$(openssl rand -hex 32)"
 ```
 
-From a git clone: `helm install virtfoundry ./charts/virtfoundry ...`
+From a git clone, download the subchart first:
+
+```bash
+helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server
+helm dependency build ./charts/virtfoundry
+helm install virtfoundry ./charts/virtfoundry ...
+```
 
 ## Secrets
 

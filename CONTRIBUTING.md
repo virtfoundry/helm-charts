@@ -16,6 +16,7 @@ make lint
 Or manually:
 
 ```bash
+make deps   # downloads the metrics-server subchart
 helm template virtfoundry ./charts/virtfoundry
 ```
 
