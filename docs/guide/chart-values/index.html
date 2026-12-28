@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2217,6 +2217,46 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>--install<span class=
 <span class="w">    </span><span class="c1"># virtfoundry-cdi-importer-egress there on EnsureTenantNamespace — a chart</span>
 <span class="w">    </span><span class="c1"># NetworkPolicy here cannot cover them. Docs + private-mirror example:</span>
 <span class="w">    </span><span class="c1"># docs/guide/features/templates.md#cdi-importer-egress</span>
+
+<span class="c1"># metrics-server: opt-in subchart that serves metrics.k8s.io for the</span>
+<span class="c1"># dashboard Cluster overview usage bars. Off by default:</span>
+<span class="c1"># v1beta1.metrics.k8s.io is a fixed cluster-wide APIService, so on a cluster</span>
+<span class="c1"># that already runs metrics-server (AKS / EKS / GKE, k3s, or a homelab</span>
+<span class="c1"># install) a second owner makes the Helm install fail on ownership metadata</span>
+<span class="c1"># and Argo CD selfHeal fight the two controllers. Enable it where the cluster</span>
+<span class="c1"># has no metrics-server; the kind overlay (values-kind.yaml) does.</span>
+<span class="c1">#</span>
+<span class="c1"># All objects the subchart renders are renamed to `virtfoundry-metrics-server`</span>
+<span class="c1"># (Deployment, Service, ServiceAccount, ClusterRole / ClusterRoleBinding,</span>
+<span class="c1"># RoleBinding) and the `app.kubernetes.io/name` label is rewritten with them.</span>
+<span class="c1"># The APIService name stays v1beta1.metrics.k8s.io and the auth-reader</span>
+<span class="c1"># RoleBinding stays in kube-system (both fixed upstream); renaming therefore</span>
+<span class="c1"># does not make two metrics-server installs coexist.</span>
+<span class="c1">#</span>
+<span class="c1"># Upstream renders into the release namespace (`helm install --namespace`),</span>
+<span class="c1"># so with the recommended `--namespace virtfoundry-system` the chain</span>
+<span class="c1"># APIService -&gt; Service -&gt; Pod stays inside virtfoundry-system.</span>
+<span class="nt">metrics-server</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="c1"># fullnameOverride rewrites every resource name rendered by the</span>
+<span class="w">  </span><span class="c1"># subchart. nameOverride is set to the same value so the upstream</span>
+<span class="w">  </span><span class="c1"># app.kubernetes.io/name label and the selector labels line up with it.</span>
+<span class="w">  </span><span class="nt">fullnameOverride</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">virtfoundry-metrics-server</span>
+<span class="w">  </span><span class="nt">nameOverride</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">virtfoundry-metrics-server</span>
+<span class="w">  </span><span class="c1"># Extra subchart args. The kind overlay adds --kubelet-insecure-tls for</span>
+<span class="w">  </span><span class="c1"># self-signed kubelet serving certs; production clusters with a proper</span>
+<span class="w">  </span><span class="c1"># kubelet CA chain leave this empty.</span>
+<span class="w">  </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+<span class="w">  </span><span class="c1"># resource requests/limits (passed through to the subchart's deployment).</span>
+<span class="w">  </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span>
+<span class="w">      </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128Mi</span>
+<span class="w">    </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500m</span>
+<span class="w">      </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">256Mi</span>
+<span class="w">  </span><span class="c1"># replicas: 2 (HA) for production; homelab / kind leave it at 1.</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 </code></pre></div>
 <h2 id="default-values-virtfoundry-operator">Default values — <code>virtfoundry-operator</code><a class="headerlink" href="#default-values-virtfoundry-operator" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">nameOverride</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>

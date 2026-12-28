@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2242,6 +2242,10 @@
 <p class="admonition-title">Not bundled in the Helm chart by default</p>
 <p>KubeVirt, Multus, and CDI are <strong>cluster-scoped platform operators</strong>. They are installed separately so you can pin versions, align with your distro, and upgrade them independently of VirtFoundry releases.</p>
 </div>
+<div class="admonition note">
+<p class="admonition-title">metrics-server is opt-in</p>
+<p>The <code>virtfoundry</code> chart can install <strong><a href="https://github.com/kubernetes-sigs/metrics-server">metrics-server</a></strong> as a subchart (pinned to <code>~3.12.0</code>) so the dashboard <strong>Cluster overview</strong> can show real CPU and memory usage. It is off by default: <code>v1beta1.metrics.k8s.io</code> is a fixed cluster-wide APIService, so clusters that already run metrics-server (AKS / EKS / GKE, k3s, an existing install) must leave it off. Enable it with <code>--set metrics-server.enabled=true</code> on a cluster without one. With the <code>virtfoundry-platform</code> chart the key is <code>core.metrics-server.enabled</code>; without the <code>core.</code> prefix Helm ignores it silently. See <a href="../prerequisites/#bundled-by-the-chart">Bundled components</a>.</p>
+</div>
 <hr>
 <h2 id="why-each-platform-component-is-needed">Why each platform component is needed<a class="headerlink" href="#why-each-platform-component-is-needed" title="Permanent link">¶</a></h2>
 <h3 id="kubevirt-required">KubeVirt — required<a class="headerlink" href="#kubevirt-required" title="Permanent link">¶</a></h3>
@@ -2362,6 +2366,15 @@ helm<span class="w"> </span>install<span class="w"> </span>virtfoundry<span clas
 <span class="w">  </span>--set<span class="w"> </span>secrets.rootPassword<span class="o">=</span><span class="s1">'choose-a-strong-password'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>secrets.jwtSecret<span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">metrics-server subchart shares the release namespace</p>
+<p>When enabled, the <a href="../prerequisites/#bundled-by-the-chart">metrics-server subchart</a> renders the Deployment, Service and ServiceAccount in the <strong>release namespace</strong> — the one you pass to <code>--namespace</code>. With the command above (<code>--namespace virtfoundry-system</code>), they land in <code>virtfoundry-system</code> next to the rest of the control plane, and the chain <code>APIService → Service → Pod</code> stays inside it. The ClusterRoles and ClusterRoleBindings are cluster-scoped. Two objects are fixed upstream and do not follow the release: the <code>v1beta1.metrics.k8s.io</code> APIService (cluster-scoped, that is why the subchart is opt-in) and the <code>auth-reader</code> RoleBinding, which references the <code>extension-apiserver-authentication</code> ConfigMap in <code>kube-system</code>.</p>
+<div class="highlight"><pre><span></span><code>APIService v1beta1.metrics.k8s.io (cluster-scoped)
+  -&gt; Service virtfoundry-metrics-server   (in virtfoundry-system)
+  -&gt; Pod virtfoundry-metrics-server-xxx   (in virtfoundry-system)
+</code></pre></div>
+<p>The upstream subchart hard-codes the namespace to <code>{{ .Release.Namespace }}</code> (there is no <code>Values.namespace</code> override), so installing with a different namespace — e.g. <code>--namespace monitoring</code> — moves the namespaced resources there; the APIService and the Service stay co-located.</p>
+</div>
 <p>The chart ships no credential defaults — see <a href="../configuration/#secrets">Secrets</a> for the
 rules and for the <code>secrets.existingSecret</code> path.</p>
 <p>Pin a release (same CRD store flags):</p>
@@ -2406,6 +2419,9 @@ helm<span class="w"> </span>install<span class="w"> </span>virtfoundry-crds<span
 helm<span class="w"> </span>install<span class="w"> </span>virtfoundry-operator<span class="w"> </span>./charts/virtfoundry-operator<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--namespace<span class="w"> </span>virtfoundry-system
 
+<span class="c1"># The chart declares metrics-server as a subchart: download it once per clone</span>
+helm<span class="w"> </span>repo<span class="w"> </span>add<span class="w"> </span>metrics-server<span class="w"> </span>https://kubernetes-sigs.github.io/metrics-server
+helm<span class="w"> </span>dependency<span class="w"> </span>build<span class="w"> </span>./charts/virtfoundry
 helm<span class="w"> </span>install<span class="w"> </span>virtfoundry<span class="w"> </span>./charts/virtfoundry<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--namespace<span class="w"> </span>virtfoundry-system<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>secrets.rootPassword<span class="o">=</span><span class="s1">'choose-a-strong-password'</span><span class="w"> </span><span class="se">\</span>

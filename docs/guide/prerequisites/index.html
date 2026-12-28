@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -554,6 +554,17 @@
     <span class="md-ellipsis">
       
         Required
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bundled-by-the-chart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundled by the chart
       
     </span>
   </a>
@@ -1738,6 +1749,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bundled-by-the-chart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundled by the chart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recommended" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1907,6 +1929,24 @@
 <td><strong>virtfoundry-operator</strong></td>
 <td><a href="../installation/">Installation</a></td>
 <td><code>kubectl get crd tenants.virtfoundry.io</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="bundled-by-the-chart">Bundled by the chart<a class="headerlink" href="#bundled-by-the-chart" title="Permanent link">¶</a></h2>
+<p>The <code>virtfoundry</code> chart can install the following as an <strong>opt-in subchart</strong> (<code>metrics-server.enabled: true</code>, or <code>core.metrics-server.enabled: true</code> with the <code>virtfoundry-platform</code> chart; default <code>false</code>). Leave it off where the cluster already provides metrics-server (AKS / EKS / GKE, k3s, an existing homelab install): the <code>v1beta1.metrics.k8s.io</code> APIService is cluster-wide, so a second owner breaks the install and makes GitOps controllers fight over it.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Why</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="https://github.com/kubernetes-sigs/metrics-server">metrics-server</a></strong></td>
+<td>Surfaces <code>metrics.k8s.io</code> so the dashboard <strong>Cluster overview</strong> can show real CPU and memory usage (Tier 2). Without it the section reports usage as unavailable; nothing else degrades. The homelab / kind overlay (<code>-f values-kind.yaml</code>) enables it and appends <code>--kubelet-insecure-tls</code> so it can scrape kubelets whose serving cert does not chain back to the cluster CA.</td>
+<td>Always pinned to <code>~3.12.0</code> in the parent chart's <code>dependencies</code> block. Override the version through a <code>helm dependency update</code> if you need a different minor.</td>
 </tr>
 </tbody>
 </table>
