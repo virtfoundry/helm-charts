@@ -1906,28 +1906,15 @@
 </tbody>
 </table>
 <h2 id="deploy-a-vm">Deploy a VM<a class="headerlink" href="#deploy-a-vm" title="Permanent link">¶</a></h2>
-<div class="highlight"><pre><span></span><code><span class="kr">resource</span><span class="w"> </span><span class="nc">"virtfoundry_security_group"</span><span class="w"> </span><span class="nv">"ssh"</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="na">name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"allow-ssh"</span>
-<span class="w">  </span><span class="na">vpc_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.vpc_id</span>
-
-<span class="w">  </span><span class="nb">rule</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="na">direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ingress"</span>
-<span class="w">    </span><span class="na">protocol</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"tcp"</span>
-<span class="w">    </span><span class="na">port_from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">22</span>
-<span class="w">    </span><span class="na">port_to</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="m">22</span>
-<span class="w">    </span><span class="na">cidr</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.0.0.0/8"</span><span class="c1"> # never default to 0.0.0.0/0 in shared environments</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-
-<span class="kr">resource</span><span class="w"> </span><span class="nc">"virtfoundry_vm"</span><span class="w"> </span><span class="nv">"web"</span><span class="w"> </span><span class="p">{</span>
+<div class="highlight"><pre><span></span><code><span class="kr">resource</span><span class="w"> </span><span class="nc">"virtfoundry_vm"</span><span class="w"> </span><span class="nv">"web"</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="na">name</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"web-01"</span>
 <span class="w">  </span><span class="na">template_id</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">var.template_id</span>
 <span class="w">  </span><span class="na">service_offering_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"small"</span>
-<span class="w">  </span><span class="na">public_ip</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<span class="w">  </span><span class="na">security_group_ids</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nv">virtfoundry_security_group.ssh.id</span><span class="p">]</span>
+<span class="w">  </span><span class="na">ssh_key_id</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="nv">var.ssh_key_id</span>
 <span class="w">  </span><span class="na">desired_state</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"running"</span>
 <span class="p">}</span>
 </code></pre></div>
+<p>Do not set <code>security_group_ids</code>: security groups are <a href="../features/security-groups/">not enforced on VMs yet</a>, and versions after 0.13 refuse them with HTTP 400 with operator reconcile (the default). Before you remove the attribute from an existing VM, upgrade the provider: version 0.4.1 and older destroys and recreates the VM.</p>
 <h2 id="vks-clusters">VKS clusters<a class="headerlink" href="#vks-clusters" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kr">resource</span><span class="w"> </span><span class="nc">"virtfoundry_vks_cluster"</span><span class="w"> </span><span class="nv">"dev"</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="na">name</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="s2">"dev"</span>

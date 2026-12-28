@@ -1866,15 +1866,19 @@
 
 
 <h1 id="security-groups">Security groups<a class="headerlink" href="#security-groups" title="Permanent link">¶</a></h1>
-<p>Security groups are tenant-scoped firewall policies rendered as Kubernetes <strong>NetworkPolicy</strong> objects (plus VirtFoundry metadata).</p>
+<p>Security groups are tenant-scoped sets of firewall rules, stored as <code>SecurityGroup</code> CRs and rendered as Kubernetes <strong>NetworkPolicy</strong> objects.</p>
+<div class="admonition warning">
+<p class="admonition-title">Not enforced on VMs yet</p>
+<p>A security group does not filter traffic on VM networks today. VMs attach to Multus bridges, and a NetworkPolicy only filters the pod network. Use a firewall inside the guest to limit ports. Isolation between tenants does not depend on security groups: each tenant has its own bridge.</p>
+<p>With operator reconcile (the default), versions after 0.13 answer 400 to a VM deploy that sends <code>security_group_ids</code>. Earlier versions accept the field and ignore it. Progress: <a href="https://github.com/virtfoundry/core/issues/293">core#293</a>.</p>
+</div>
 <h2 id="defaults">Defaults<a class="headerlink" href="#defaults" title="Permanent link">¶</a></h2>
-<p>On tenant bootstrap, VirtFoundry creates default security groups so new environments are not wide open by accident. Admins can add groups and rules for application traffic.</p>
+<p>On tenant bootstrap, VirtFoundry creates a <code>default</code> security group (TCP 80 ingress). Admins can add groups and rules.</p>
 <h2 id="ui">UI<a class="headerlink" href="#ui" title="Permanent link">¶</a></h2>
 <p><strong>Network → Security groups</strong> (<code>/security-groups</code>)</p>
 <ol>
 <li>Create a group (name, description, optional VPC link)</li>
-<li>Edit <strong>rules</strong> (direction, protocol, ports, CIDR / peer)</li>
-<li>Attach usage through VM / network workflows as supported by the UI</li>
+<li>Edit <strong>rules</strong> (direction, protocol, ports, CIDR)</li>
 </ol>
 <h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">¶</a></h2>
 <table>
@@ -1905,15 +1909,14 @@
 </table>
 <p>Permission: <code>security_groups:read</code> / <code>security_groups:write</code>.</p>
 <h2 id="mental-model">Mental model<a class="headerlink" href="#mental-model" title="Permanent link">¶</a></h2>
-<div class="highlight"><pre><span></span><code>Security group (tenant DB)
+<div class="highlight"><pre><span></span><code>SecurityGroup CR (tenant namespace)
         │
         ▼
 NetworkPolicy in tenant namespace
         │
         ▼
-Pod / VM traffic selection (KubeVirt + Multus)
+Pod network only (not the VM's Multus NIC)
 </code></pre></div>
-<p>Exact selectors depend on how VMs are labeled and which networks they join. Prefer least privilege: open only the ports you need from known CIDRs.</p>
 <h2 id="related-platform-networkpolicies">Related platform NetworkPolicies<a class="headerlink" href="#related-platform-networkpolicies" title="Permanent link">¶</a></h2>
 <p>ISO HTTP imports use a separate egress policy on <strong>CDI importer</strong> pods (<code>virtfoundry-cdi-importer-egress</code> in each tenant namespace). That is not a security group — see <a href="../templates/#cdi-importer-egress">Images and templates → CDI importer egress</a>.</p>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">¶</a></h2>
