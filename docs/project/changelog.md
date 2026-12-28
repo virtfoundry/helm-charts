@@ -6,6 +6,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning: [Se
 
 ## [Unreleased]
 
+### Fixed
+
+- `virtfoundry`: with `api.replicas > 1`, API pods wait 5s before stopping (`preStop` sleep, Kubernetes 1.30+), so requests are not sent to a pod that already closed its listener.
+- bridge-keeper: VMs of the same tenant on the same node can reach each other again. Since 0.13.0 the tenant isolation rule also dropped traffic switched inside one bridge on nodes with `br_netfilter`. It now drops routed packets only and the keeper removes the old rule.
+
+### Added
+
+- `virtfoundry`: `api.multiReplica.enabled` (default `false`). With it and `api.replicas > 1`, the chart adds a PodDisruptionBudget (`minAvailable: 1`) and spreads API pods across nodes.
+- `virtfoundry-operator`: `nodeLocalDNS` value (default `false`) passes `--node-local-dns` to the operator, so tenant namespaces can resolve names on clusters with NodeLocal DNSCache ([operator#88](https://github.com/virtfoundry/operator/pull/88)).
+
+### Upgrade notes
+
+- `api.replicas > 1` now fails to render unless `api.multiReplica.enabled=true`. The audit log, `async: true` jobs, login throttle counters, console ticket single use and tenant/role caches are still per pod.
+
 ## [0.13.0] - 2026-11-13
 
 ### Changed
