@@ -3,9 +3,9 @@
 Security groups are tenant-scoped sets of firewall rules, stored as `SecurityGroup` CRs and rendered as Kubernetes **NetworkPolicy** objects.
 
 !!! warning "Not enforced on VMs yet"
-    A security group does not filter VM traffic today. VMs attach to Multus bridge networks, and a NetworkPolicy only filters the pod network. Use a firewall inside the guest to limit ports. Isolation between tenants does not depend on security groups: each tenant has its own bridge.
+    A security group does not filter traffic on VM networks today. VMs attach to Multus bridges, and a NetworkPolicy only filters the pod network. Use a firewall inside the guest to limit ports. Isolation between tenants does not depend on security groups: each tenant has its own bridge.
 
-    Versions after 0.13 answer 400 to a VM deploy that sends `security_group_ids`. Earlier versions accept the field and ignore it. Progress: [core#293](https://github.com/virtfoundry/core/issues/293).
+    With operator reconcile (the default), versions after 0.13 answer 400 to a VM deploy that sends `security_group_ids`. Earlier versions accept the field and ignore it. Progress: [core#293](https://github.com/virtfoundry/core/issues/293).
 
 ## Defaults
 

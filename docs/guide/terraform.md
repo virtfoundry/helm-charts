@@ -50,7 +50,7 @@ resource "virtfoundry_vm" "web" {
 }
 ```
 
-Do not set `security_group_ids`: security groups are [not enforced on VMs yet](features/security-groups.md), and versions after 0.13 refuse them with HTTP 400.
+Do not set `security_group_ids`: security groups are [not enforced on VMs yet](features/security-groups.md), and versions after 0.13 refuse them with HTTP 400 with operator reconcile (the default). Before you remove the attribute from an existing VM, upgrade the provider: version 0.4.1 and older destroys and recreates the VM.
 
 ## VKS clusters
 

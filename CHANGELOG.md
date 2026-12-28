@@ -20,6 +20,7 @@ See [docs/project/changelog.md](docs/project/changelog.md) for the full release 
 ### Upgrade notes
 
 - `api.replicas > 1` now fails to render unless `api.multiReplica.enabled=true`. `async: true` jobs, login throttle counters, console ticket single use and tenant/role caches are still per pod.
+- A VM deploy with `security_group_ids` now answers 400 with operator reconcile (the default). The groups were ignored: they are [not enforced on VM networks yet](docs/guide/features/security-groups.md). With Terraform, read [Deploy a VM](docs/guide/terraform.md#deploy-a-vm) before removing the attribute from an existing VM.
 - From a git clone, run `make deps` before `helm install` or `helm template`: the chart now declares a subchart.
 
 ## [0.13.0] - 2026-11-13
