@@ -63,6 +63,10 @@ rules:
   - apiGroups: ["kubevirt.io"]
     resources: ["virtualmachines", "virtualmachineinstances"]
     verbs: ["get", "list", "watch"]
+  # Read the SSH relay pods. Create and delete are tenant-only, see below.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
   # Mint per-tenant RoleBindings to the kubevirt-mutate ClusterRole.
   - apiGroups: ["rbac.authorization.k8s.io"]
     resources: ["rolebindings"]
@@ -86,6 +90,10 @@ rules:
   - apiGroups: ["kubevirt.io"]
     resources: ["virtualmachines", "virtualmachineinstances"]
     verbs: ["create", "update", "patch", "delete"]
+  # SSH relay pods, one per VM with SSH exposed.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "delete"]
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1

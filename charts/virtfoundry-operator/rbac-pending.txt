@@ -1,0 +1,5 @@
+# Rules the chart grants ahead of the operator markers (see operator hack/verify-chart-rbac.sh).
+# SSH relay pods, core#299. Drop these lines once the operator release has the markers.
+/pods/get
+/pods/list
+/pods/watch

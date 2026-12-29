@@ -36,7 +36,7 @@ namespaceGuard:
   enabled: true
 
 # Cluster-side guard rail (issue #28): denies the operator ServiceAccount
-# CREATE/UPDATE/DELETE on kubevirt.io VirtualMachines/VMIs outside
+# CREATE/UPDATE/DELETE on kubevirt.io VirtualMachines/VMIs and on pods outside
 # virtfoundry-tenant-*. Defense-in-depth beside RBAC split (monitor ClusterRole
 # + per-tenant RoleBinding to *-kubevirt-mutate).
 kubevirtGuard:

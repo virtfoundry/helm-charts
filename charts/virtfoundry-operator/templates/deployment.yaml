@@ -46,6 +46,9 @@ spec:
               value: {{ .Values.namespace | quote }}
             - name: VIRTFOUNDRY_KUBEVIRT_MUTATE_CLUSTERROLE
               value: {{ printf "%s-kubevirt-mutate" (include "virtfoundry-operator.fullname" .) | quote }}
+            # The SSH relay pods run the operator image. Older operators ignore this.
+            - name: VIRTFOUNDRY_RELAY_IMAGE
+              value: {{ include "virtfoundry-operator.image" . | quote }}
             {{- with .Values.imageAllowlist.prefixes }}
             - name: VIRTFOUNDRY_ALLOWED_CONTAINER_IMAGE_PREFIXES
               value: {{ . | join "," | quote }}
