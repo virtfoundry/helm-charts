@@ -37,7 +37,20 @@ Keys can be selected at VM deploy so cloud-init injects them (container-disk Lin
 
 ## Expose SSH (NodePort)
 
-For lab access without a public Multus IP:
+!!! warning "Known limit"
+    For a VM on a tenant network, the exposed port only answers **from the node that runs the VM**. From another machine or another node, the connection times out. Tested with Cilium as kube-proxy replacement; other setups are not tested. See [core#299](https://github.com/virtfoundry/core/issues/299).
+
+    To reach the VM from outside, use the noVNC console, or connect through its node if you have SSH access there:
+
+    ```bash
+    # Node that runs the VM
+    kubectl -n virtfoundry-tenant-<slug> get vmi web-1 -o jsonpath='{.status.nodeName}'
+
+    # "vm_ip" comes from GET /api/v1/vms/web-1/ssh
+    ssh -J <admin>@<node> <guest-user>@<vm_ip>
+    ```
+
+The API can publish the guest's SSH port on the cluster nodes:
 
 ```bash
 # Status
@@ -49,7 +62,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
   https://iaas.example/api/v1/vms/web-1/ssh
 ```
 
-Response includes how to reach SSH (NodePort / service details). Use with a registered key or the password set via cloud-init.
+Expose returns `node_port`. The port stays the same when the VM stops, starts and gets another IP. Use with a registered key or the password set via cloud-init.
 
 !!! warning "Security"
     NodePort exposes SSH on the cluster node network. Prefer private Multus networks or a bastion in production — see [Topologies](../topologies.md).
