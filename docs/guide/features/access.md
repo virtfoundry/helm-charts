@@ -37,19 +37,6 @@ Keys can be selected at VM deploy so cloud-init injects them (container-disk Lin
 
 ## Expose SSH (NodePort)
 
-!!! warning "Known limit"
-    For a VM on a tenant network, the exposed port only answers **from the node that runs the VM**. From another machine or another node, the connection times out. Tested with Cilium as kube-proxy replacement; other setups are not tested. See [core#299](https://github.com/virtfoundry/core/issues/299).
-
-    To reach the VM from outside, use the noVNC console, or connect through its node if you have SSH access there:
-
-    ```bash
-    # Node that runs the VM
-    kubectl -n virtfoundry-tenant-<slug> get vmi web-1 -o jsonpath='{.status.nodeName}'
-
-    # "vm_ip" comes from GET /api/v1/vms/web-1/ssh
-    ssh -J <admin>@<node> <guest-user>@<vm_ip>
-    ```
-
 The API can publish the guest's SSH port on the cluster nodes:
 
 ```bash
@@ -63,6 +50,28 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
 ```
 
 Expose returns `node_port`. The port stays the same when the VM stops, starts and gets another IP. Use with a registered key or the password set via cloud-init.
+
+Connect to that port on **any** node of the cluster:
+
+```bash
+ssh -p <node_port> <guest-user>@<node>
+```
+
+For a VM on a tenant network, the operator runs a small relay pod on the node of the VM and sends the port to it:
+
+- The guest sees the address of the relay in its logs, not the address of the client. Tools that block by client address, such as fail2ban, do not work through this port.
+- Each exposed VM uses 1 pod, 10m CPU and 32Mi of the tenant quota, and 1 address of its network. The relay is removed while the VM is stopped.
+- Nodes need the `tuning` CNI plugin. It is part of the standard CNI plugins that Multus setups install.
+
+If the port does not answer, the `Instance` says why:
+
+```bash
+kubectl -n virtfoundry-tenant-<slug> get instances.virtfoundry.io web-1 \
+  -o jsonpath='{.status.conditions[?(@.type=="SSHReachable")]}'
+```
+
+!!! note "Up to 0.14"
+    Releases up to 0.14 have no relay: for a VM on a tenant network, the port only answers from the node that runs the VM ([core#299](https://github.com/virtfoundry/core/issues/299)).
 
 !!! warning "Security"
     NodePort exposes SSH on the cluster node network. Prefer private Multus networks or a bastion in production — see [Topologies](../topologies.md).
