@@ -23,6 +23,10 @@ spec:
     - jsonPath: .status.ip
       name: IP
       type: string
+    - jsonPath: .status.nodeName
+      name: Node
+      priority: 1
+      type: string
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
@@ -227,6 +231,10 @@ spec:
                 type: string
               kubevirtName:
                 description: KubeVirtName is the reconciled VirtualMachine name.
+                type: string
+              nodeName:
+                description: NodeName is the node running the guest, empty while it
+                  has none.
                 type: string
               phase:
                 description: Phase is Pending|Ready|Failed|Terminating.
