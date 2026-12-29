@@ -1900,7 +1900,18 @@
 </tbody>
 </table>
 <h2 id="expose-ssh-nodeport">Expose SSH (NodePort)<a class="headerlink" href="#expose-ssh-nodeport" title="Permanent link">¶</a></h2>
-<p>For lab access without a public Multus IP:</p>
+<div class="admonition warning">
+<p class="admonition-title">Known limit</p>
+<p>For a VM on a tenant network, the exposed port only answers <strong>from the node that runs the VM</strong>. From another machine or another node, the connection times out. Tested with Cilium as kube-proxy replacement; other setups are not tested. See <a href="https://github.com/virtfoundry/core/issues/299">core#299</a>.</p>
+<p>To reach the VM from outside, use the noVNC console, or connect through its node if you have SSH access there:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Node that runs the VM</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>virtfoundry-tenant-&lt;slug&gt;<span class="w"> </span>get<span class="w"> </span>vmi<span class="w"> </span>web-1<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.nodeName}'</span>
+
+<span class="c1"># "vm_ip" comes from GET /api/v1/vms/web-1/ssh</span>
+ssh<span class="w"> </span>-J<span class="w"> </span>&lt;admin&gt;@&lt;node&gt;<span class="w"> </span>&lt;guest-user&gt;@&lt;vm_ip&gt;
+</code></pre></div>
+</div>
+<p>The API can publish the guest's SSH port on the cluster nodes:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Status</span>
 curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>https://iaas.example/api/v1/vms/web-1/ssh
@@ -1909,7 +1920,7 @@ curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authoriz
 curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>https://iaas.example/api/v1/vms/web-1/ssh
 </code></pre></div>
-<p>Response includes how to reach SSH (NodePort / service details). Use with a registered key or the password set via cloud-init.</p>
+<p>Expose returns <code>node_port</code>. The port stays the same when the VM stops, starts and gets another IP. Use with a registered key or the password set via cloud-init.</p>
 <div class="admonition warning">
 <p class="admonition-title">Security</p>
 <p>NodePort exposes SSH on the cluster node network. Prefer private Multus networks or a bastion in production — see <a href="../../topologies/">Topologies</a>.</p>
