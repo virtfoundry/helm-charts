@@ -53,6 +53,10 @@ rules:
   - apiGroups: [""]
     resources: ["services"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Endpoints the API wrote for a load balancer up to 0.13.
+  - apiGroups: [""]
+    resources: ["endpoints"]
+    verbs: ["delete"]
   - apiGroups: ["discovery.k8s.io"]
     resources: ["endpointslices"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
