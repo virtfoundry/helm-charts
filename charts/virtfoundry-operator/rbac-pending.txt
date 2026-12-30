@@ -1,0 +1,2 @@
+# Rules waiting for the matching operator marker: group/resource/verb
+/endpoints/delete
