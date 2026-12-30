@@ -22,6 +22,11 @@ spec:
         apiVersions: ["*"]
         operations: ["CREATE", "UPDATE", "DELETE"]
         resources: ["virtualmachines", "virtualmachineinstances"]
+      # SSH relay pods: the same role grants create and delete on them.
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE", "DELETE"]
+        resources: ["pods"]
   matchConditions:
     # Only the operator ServiceAccount is constrained; humans and other
     # controllers keep whatever their own RBAC allows.
@@ -33,7 +38,7 @@ spec:
     - expression: >-
         request.namespace.startsWith('virtfoundry-tenant-') &&
         request.namespace != 'virtfoundry-tenant-'
-      message: virtfoundry-operator may only mutate VirtualMachines/VMIs in virtfoundry-tenant-* namespaces
+      message: virtfoundry-operator may only mutate VirtualMachines, VMIs and pods in virtfoundry-tenant-* namespaces
       reason: Forbidden
 ---
 apiVersion: admissionregistration.k8s.io/v1
