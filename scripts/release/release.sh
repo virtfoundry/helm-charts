@@ -72,7 +72,7 @@ bump_repo() {
   git -C "$d" checkout -q -b "chore/release-$NEW"
   ( cd "$d"
     git grep -lF "$OLD" | grep -Ev "$skip" | while read -r f; do
-      perl -pi -e 's/$ENV{PIN_RE}\Q$ENV{OLD}\E(?![\d.])/$1$ENV{NEW}/g' "$f"
+      perl -pi -e 's/$ENV{PIN_RE}\Q$ENV{OLD}\E(?![\d.]| (?:or|and) (?:newer|older))/$1$ENV{NEW}/g' "$f"
     done || true
     for f in CHANGELOG.md docs/project/changelog.md; do if [[ -f $f ]]; then changelog "$f"; fi; done
     if [[ $r == core ]]; then
