@@ -107,7 +107,7 @@ Not automated: the Terraform provider (own version line), the Terraform provider
 
 | VirtFoundry | operator | vks | Terraform provider | Node image (K8s) |
 |-------------|----------|-----|--------------------|------------------|
-| 0.14.0 | 0.14.0 | 0.14.0 | 0.4.1 | `node-ubuntu:1.36.5` |
+| 0.14.0 | 0.14.0 | 0.14.0 | 0.5.0 | `node-ubuntu:1.36.5` |
 | 0.13.0 | 0.13.0 | 0.13.0 | 0.4.1 | `node-ubuntu:1.36.5` |
 | 0.12.0 | 0.12.0 | 0.12.0 | 0.4.1 | `node-ubuntu:1.36.5` |
 | 0.11.3 | 0.11.3 | 0.11.3 | 0.4.1 | `node-ubuntu:1.36.5` |
