@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versioning: [Se
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-01
+
 ### Fixed
 
 - `virtfoundry-operator`: the operator may delete `Endpoints`, so a load balancer recreated after an upgrade from 0.13 stops sending traffic to old VM addresses.
